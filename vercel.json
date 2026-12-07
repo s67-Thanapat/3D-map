@@ -1,0 +1,10 @@
+{
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/", "destination": "/map.html" }],
+  "headers": [
+    {
+      "source": "/(.*)\.glb",
+      "headers": [{ "key": "Content-Type", "value": "model/gltf-binary" }]
+    }
+  ]
+}
