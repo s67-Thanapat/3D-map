@@ -518,7 +518,7 @@ STADIUM_INFO = {
         "อัฒจันทร์ยาวตลอดด้านตะวันตกเฉียงใต้ ใต้อัฒจันทร์แบ่ง 3 ห้อง: ห้องเก็บของ (ปลายตะวันตกเฉียงเหนือ), KMUTNB Fitness Center (กลาง), ห้องโล่งทำกิจกรรม (ปลายตะวันออกเฉียงใต้)",
         "บันไดขึ้นสนามอยู่ที่ปลายอัฒจันทร์ทั้งสองข้าง",
         "ทางรถเข้า-ออก (มีไม้กั้น) อยู่ที่ด้านสั้นของอาคารทั้งสองด้าน ใต้สนามหญ้าเป็นลานจอดรถ ล้อมด้วยทางเดินเท้า",
-        "ด้านหน้าอาคาร (มุมตะวันออก) มีบันไดขึ้นทางเดินเท้า และมีบันไดวนด้านนอก เป็นจุดถ่ายรูปยอดนิยมของนักศึกษา",
+        "ด้านหน้าอาคาร (มุมตะวันออก) มีบันไดขึ้นทางเดินเท้า และมีบันไดวนรูปตัว U ผนังขาวล้อมสนามหญ้าเล็กด้านนอก เป็นจุดถ่ายรูปยอดนิยมของนักศึกษา",
         "ผังชั้นล่างจากภาพที่ผู้ใช้งานจริงวาดทับภาพดาวเทียม; ขนาดห้อง อุปกรณ์ และจำนวนช่องจอดเป็นค่าประมาณ",
         "กดปุ่ม 'ชั้นล่าง' ด้านบนเพื่อดูภายในใต้สนาม",
         "ป้ายหน้าอาคาร: Sports Science Laboratory Building",
@@ -949,38 +949,50 @@ def build_stadium(parts):
     def best(direction):
         return max(P, key=lambda p: p[2] * direction[0] + p[3] * direction[1])
 
-    # ---- บันไดวนด้านนอก (กรอบเหลือง: จุดถ่ายรูปยอดนิยม) ----
+    # ---- บันไดวนรูปตัว U ล้อมสนามหญ้าเล็ก (กรอบเหลือง: จุดถ่ายรูปยอดนิยม) ----
+    # ตามภาพมุมสูง: แถบบันไดโค้งครึ่งวงกลม ผนังขาวทึบด้านนอก ปลายทั้งสองข้างชนตัวอาคาร
+    # เริ่มจากพื้นดินที่ปลายหนึ่ง วนครึ่งรอบขึ้นไปถึงระดับสนามที่อีกปลาย
     q = min(P, key=lambda p: math.dist((p[0], p[1]), SPIRAL_AT))
-    R_OUT, R_IN = 2.6, 0.35
-    sc = (q[0] + q[2] * (R_OUT + 1.2), q[1] + q[3] * (R_OUT + 1.2))
-    n_st = int(Y_DECK / 0.18)
+    n_ = (q[2], q[3])
+    t_ = (-n_[1], n_[0])
+    R_IN, R_OUT, WALL_H = 5.5, 8.5, 1.1
+    rc = (q[0] + n_[0] * 0.3, q[1] + n_[1] * 0.3)
+    n_st = int(Y_DECK / 0.17)
     rise = Y_DECK / n_st
-    da = math.radians(27)
-    a_end = math.atan2(-q[3], -q[2])
-    a0 = a_end - da * n_st
-    tread, rail, colm = Mesh("Mat_White"), Mesh("Mat_Steel"), Mesh("Mat_SignRed")
-    colm.cylinder(sc[0], 0, sc[1], R_IN, Y_DECK + 1.1, seg=14)
-    prev = None
+
+    def at(r, a, y):
+        return (rc[0] + r * (t_[0] * math.cos(a) + n_[0] * math.sin(a)), y,
+                rc[1] + r * (t_[1] * math.cos(a) + n_[1] * math.sin(a)))
+
+    tread, wall, lawn = Mesh("Mat_Concrete"), Mesh("Mat_White"), Mesh("Mat_Grass")
     for k in range(n_st):
-        a, b = a0 + da * k, a0 + da * (k + 1)
+        a0, a1 = math.pi * k / n_st, math.pi * (k + 1) / n_st
         y = rise * (k + 1)
-        pts = [(sc[0] + r * math.cos(t), y, sc[1] + r * math.sin(t))
-               for r, t in ((R_IN, a), (R_OUT, a), (R_OUT, b), (R_IN, b))]
-        tread.poly(pts, UP)
-        tread.poly([add(p, (0, -0.08, 0)) for p in pts], mul(UP, -1))
-        tread.poly([pts[0], pts[1], add(pts[1], (0, -rise, 0)), add(pts[0], (0, -rise, 0))],
-                   (math.sin(a), 0, -math.cos(a)))
-        top = (sc[0] + (R_OUT - 0.05) * math.cos(b), y + 1.0, sc[1] + (R_OUT - 0.05) * math.sin(b))
-        if prev:
-            rail.beam(prev, top, UP, 0.06, 0.06)
-        if k % 2 == 0:
-            rail.beam((top[0], y, top[2]), top, (1, 0, 0), 0.03, 0.03)
-        prev = top
-    lp = (q[0] - q[2] * 0.6, q[1] - q[3] * 0.6)
-    tread.beam((sc[0], Y_DECK - 0.1, sc[1]), (lp[0], Y_DECK - 0.1, lp[1]), tangent(q), 1.6, 0.2)
-    put("Exterior_Stairs", "Spiral_Stair_Treads", tread, "บันไดวน (จุดถ่ายรูปยอดนิยมของนักศึกษา)")
-    put("Exterior_Stairs", "Spiral_Stair_Rail", rail, "บันไดวน · ราวจับ")
-    put("Exterior_Stairs", "Spiral_Stair_Column", colm, "บันไดวน · เสากลาง")
+        top = [at(R_IN + 0.25, a0, y), at(R_OUT - 0.25, a0, y), at(R_OUT - 0.25, a1, y), at(R_IN + 0.25, a1, y)]
+        tread.poly(top, UP)
+        tread.poly([top[0], top[1], add(top[1], (0, -rise, 0)), add(top[0], (0, -rise, 0))],
+                   (-(t_[0] * -math.sin(a0) + n_[0] * math.cos(a0)), 0, -(t_[1] * -math.sin(a0) + n_[1] * math.cos(a0))))
+        tread.poly([add(p, (0, -0.35, 0)) for p in top], mul(UP, -1))
+        # ผนังขาว: ด้านนอกทึบถึงพื้น, ด้านในเป็นราวกันตก
+        for r, y_bot, sgn in ((R_OUT, 0.0, 1), (R_OUT - 0.25, y - 0.35, -1), (R_IN, y - 0.35, -1), (R_IN + 0.25, y - 0.35, 1)):
+            pa, pb = at(r, a0, y_bot), at(r, a1, y_bot)
+            qa, qb = at(r, a0, y + WALL_H), at(r, a1, y + WALL_H)
+            am = (a0 + a1) / 2
+            rad = (t_[0] * math.cos(am) + n_[0] * math.sin(am), 0, t_[1] * math.cos(am) + n_[1] * math.sin(am))
+            wall.poly([pa, pb, qb, qa], mul(rad, sgn))
+        for r0, r1 in ((R_OUT - 0.25, R_OUT), (R_IN, R_IN + 0.25)):      # สันผนัง
+            wall.poly([at(r0, a0, y + WALL_H), at(r1, a0, y + WALL_H), at(r1, a1, y + WALL_H), at(r0, a1, y + WALL_H)], UP)
+    # ใต้บันไดด้านใน: ผนังขาวลงถึงพื้นรอบสนามหญ้า
+    for k in range(n_st):
+        a0, a1 = math.pi * k / n_st, math.pi * (k + 1) / n_st
+        am = (a0 + a1) / 2
+        rad = (t_[0] * math.cos(am) + n_[0] * math.sin(am), 0, t_[1] * math.cos(am) + n_[1] * math.sin(am))
+        y = rise * (k + 1) - 0.35
+        wall.poly([at(R_IN, a0, 0), at(R_IN, a1, 0), at(R_IN, a1, y), at(R_IN, a0, y)], mul(rad, -1))
+    lawn.fill([(p[0], p[2]) for p in [at(R_IN - 0.05, math.pi * i / 24, 0) for i in range(25)]], 0.06)
+    put("Exterior_Stairs", "Spiral_Stair_Treads", tread, "บันไดวนรูปตัว U (จุดถ่ายรูปยอดนิยมของนักศึกษา)")
+    put("Exterior_Stairs", "Spiral_Stair_Walls", wall, "บันไดวน · ผนังขาวโค้ง")
+    put("Exterior_Stairs", "Spiral_Stair_Lawn", lawn, "บันไดวน · สนามหญ้าตรงกลาง")
 
     # ---- บันไดขึ้นทางเดินเท้า หน้าอาคาร (กรอบม่วง) ----
     fp = best(LOCAL_EAST)
