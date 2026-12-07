@@ -3,105 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>แผนที่ 3D มจพ.</title>
+<title>สนามฟุตบอลบนหลังคา มจพ. · 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #dfe7ee; --panel: rgba(255,255,255,.94); --text: #1d2730; --muted: #5d6b78;
-    --line: rgba(20,40,60,.12); --accent: #c8402c; --accent-soft: rgba(200,64,44,.12);
-    --chip: #eef2f5; --shadow: 0 6px 24px rgba(20,40,60,.16);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #1b232b; --panel: rgba(28,36,44,.94); --text: #e6edf2; --muted: #9aa8b4;
-      --line: rgba(255,255,255,.1); --accent: #ff7a5c; --accent-soft: rgba(255,122,92,.15);
-      --chip: #26323d; --shadow: 0 6px 24px rgba(0,0,0,.4);
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #1b232b; --panel: rgba(28,36,44,.94); --text: #e6edf2; --muted: #9aa8b4;
-    --line: rgba(255,255,255,.1); --accent: #ff7a5c; --accent-soft: rgba(255,122,92,.15);
-    --chip: #26323d; --shadow: 0 6px 24px rgba(0,0,0,.4);
+    --bg: #fbf7f3; --panel: #ffffff; --text: #2b2420; --muted: #8a7d74;
+    --line: #f0e4da; --accent: #f26a21; --accent-dark: #d4561a; --accent-soft: #fff1e8;
+    --shadow: 0 8px 28px rgba(120, 60, 20, .12);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
     font-family: "IBM Plex Sans Thai", system-ui, sans-serif; font-size: 14px; }
+  button { font: inherit; color: inherit; }
   #view { position: fixed; inset: 0; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
-    backdrop-filter: blur(8px); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
 
-  #side { position: fixed; top: 16px; left: 16px; width: 280px; max-height: calc(100% - 32px);
-    display: flex; flex-direction: column; overflow: hidden; z-index: 5; }
-  #side header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
-  #side h1 { font-size: 16px; margin: 0 0 2px; font-weight: 600; }
-  #side .sub { color: var(--muted); font-size: 12px; }
-  #search { margin-top: 10px; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
-    background: var(--chip); color: var(--text); font: inherit; }
-  #list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
-  #list li { padding: 8px 10px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between;
-    gap: 8px; align-items: baseline; }
-  #list li:hover { background: var(--chip); }
-  #list li.active { background: var(--accent-soft); color: var(--accent); }
-  #list li small { color: var(--muted); white-space: nowrap; }
-  #toggle-side { display: none; }
+  /* หัวเรื่อง */
+  #title { position: fixed; top: 16px; left: 16px; padding: 14px 18px; z-index: 5; max-width: 360px; }
+  #title h1 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; }
+  #title h1 b { color: var(--accent); }
+  #title p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 
-  #info { position: fixed; top: 16px; right: 16px; width: 340px; max-height: calc(100% - 32px); overflow-y: auto;
-    padding: 18px 18px 14px; z-index: 5; transform: translateX(calc(100% + 24px)); transition: transform .25s ease; }
-  #info.open { transform: none; }
-  #info h2 { margin: 0 28px 2px 0; font-size: 18px; line-height: 1.35; font-weight: 600; }
-  #info .en { color: var(--muted); margin-bottom: 12px; }
-  #info .close { position: absolute; top: 12px; right: 12px; border: 0; background: var(--chip); color: var(--text);
-    width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; line-height: 1; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .stat { background: var(--chip); border-radius: 8px; padding: 8px 10px; }
-  .stat b { display: block; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .stat span { color: var(--muted); font-size: 11px; }
-  .part { background: var(--accent-soft); color: var(--accent); padding: 6px 10px; border-radius: 8px; margin-bottom: 12px; }
-  #info ul { padding-left: 18px; margin: 0 0 12px; line-height: 1.55; }
-  #info .src { color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 10px; line-height: 1.5; }
-  #info a { color: var(--accent); }
+  /* ตัวเลือกชั้น */
+  #floors { position: fixed; top: 16px; right: 16px; width: 300px; padding: 14px; z-index: 5; }
+  #floors h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .floor { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 10px 12px;
+    margin-bottom: 8px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; cursor: pointer;
+    transition: border-color .15s, background .15s, transform .1s; }
+  .floor:last-of-type { margin-bottom: 0; }
+  .floor:hover { border-color: #f7b48f; }
+  .floor:active { transform: scale(.98); }
+  .floor.on { border-color: var(--accent); background: var(--accent-soft); }
+  .floor svg { flex: none; }
+  .floor svg .lv { fill: #eadfd6; }
+  .floor svg .lv.hit { fill: var(--accent); }
+  .floor strong { display: block; font-size: 14.5px; font-weight: 600; }
+  .floor span { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+  .floor.on strong { color: var(--accent-dark); }
 
-  #tools { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 4; }
-  #tools button { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
-    color: var(--text); font: inherit; cursor: pointer; box-shadow: var(--shadow); }
-  #floors { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); display: flex; gap: 4px;
-    align-items: center; padding: 5px; z-index: 4; }
-  #floors span { color: var(--muted); font-size: 12px; padding: 0 6px 0 8px; }
-  #floors button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px;
-    padding: 7px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
-  #floors button:hover { background: var(--chip); }
-  #floors button.on { background: var(--accent); color: #fff; }
-  @media (max-width: 1100px) { #floors { left: 312px; transform: none; flex-wrap: wrap; right: 16px; } }
-  @media (max-width: 720px) { #floors { top: auto; bottom: 84px; left: 16px; right: 76px; }
-    #floors span { display: none; } #floors button { padding: 6px 8px; font-size: 12px; } }
-  #compass { position: fixed; right: 16px; bottom: 70px; width: 46px; height: 46px; border-radius: 50%;
-    display: grid; place-items: center; z-index: 4; }
-  #compass svg { transition: transform .05s linear; }
+  /* คำอธิบายสัญลักษณ์ของชั้นที่เลือก */
+  #legend { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); list-style: none; }
+  #legend:empty { display: none; }
+  #legend li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+  #legend li:hover { background: var(--accent-soft); }
+  #legend i { width: 12px; height: 12px; border-radius: 4px; flex: none; border: 1px solid rgba(0,0,0,.08); }
+  #legend small { margin-left: auto; color: var(--muted); font-size: 11px; }
+
+  /* ส่วนที่คลิก */
+  #picked { position: fixed; left: 50%; bottom: 64px; transform: translate(-50%, 20px); opacity: 0;
+    padding: 9px 16px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 500;
+    box-shadow: var(--shadow); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 6;
+    white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; }
+  #picked.show { opacity: 1; transform: translate(-50%, 0); }
+
+  #tools { position: fixed; left: 16px; bottom: 34px; display: flex; gap: 8px; z-index: 4; }
+  #tools button { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel);
+    cursor: pointer; box-shadow: var(--shadow); }
+  #tools button:hover { border-color: var(--accent); color: var(--accent-dark); }
+  #compass { width: 40px; height: 40px; padding: 0 !important; display: grid; place-items: center; }
+  #hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 12px;
+    color: var(--muted); z-index: 3; white-space: nowrap; }
   #attr { position: fixed; left: 16px; bottom: 10px; font-size: 11px; color: var(--muted); z-index: 3; }
   #attr a { color: inherit; }
-  #hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 8px 14px; font-size: 12px;
-    color: var(--muted); z-index: 3; white-space: nowrap; }
-  #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 10; color: var(--muted); }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 10; color: var(--muted);
+    background: var(--bg); font-size: 15px; }
 
-  .label { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 6px; background: var(--panel);
-    color: var(--text); border: 1px solid var(--line); white-space: nowrap; pointer-events: auto; cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-  .label.main { background: var(--accent); color: #fff; border-color: transparent; font-size: 12px; }
-  .label.active { outline: 2px solid var(--accent); }
-  body.nolabels .label { display: none; }
+  /* ป้ายบนโมเดล */
+  .tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #fff;
+    color: var(--text); border: 1.5px solid var(--accent); white-space: nowrap; pointer-events: auto; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(120,60,20,.18); display: flex; align-items: center; gap: 6px; }
+  .tag i { width: 8px; height: 8px; border-radius: 50%; }
+  .tag:hover { background: var(--accent); color: #fff; }
+  body.notags .tag { display: none; }
 
-  @media (max-width: 720px) {
-    #side { width: auto; right: 16px; max-height: 46%; }
-    #side.collapsed #list, #side.collapsed #search { display: none; }
-    #toggle-side { display: inline-block; float: right; border: 0; background: var(--chip); color: var(--text);
-      border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
-    #info { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 60%; border-radius: 14px 14px 0 0;
-      transform: translateY(105%); }
-    #info.open { transform: none; }
-    #hint { display: none; }
-    #tools { bottom: 30px; }
-    #compass { bottom: 84px; }
+  @media (max-width: 760px) {
+    #title { right: 16px; max-width: none; padding: 10px 14px; }
+    #title h1 { font-size: 16px; }
+    #floors { top: auto; bottom: 0; left: 0; right: 0; width: auto; border-radius: 16px 16px 0 0; padding: 12px; }
+    #floors h2 { display: none; }
+    #floor-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .floor { flex-direction: column; text-align: center; gap: 4px; padding: 8px 4px; margin: 0; }
+    .floor span { display: none; }
+    .floor strong { font-size: 12.5px; }
+    #legend { display: flex; flex-wrap: wrap; gap: 2px 6px; max-height: 92px; overflow-y: auto; }
+    #legend li { padding: 3px 6px; font-size: 12px; }
+    #legend small { display: none; }
+    #tools { top: 96px; bottom: auto; right: 16px; left: auto; flex-direction: column; }
+    #tools #btn-tags { display: none; }
+    #hint, #attr { display: none; }
+    #picked { bottom: auto; top: 96px; }
   }
 </style>
 <script type="importmap">
@@ -113,40 +104,46 @@
 </head>
 <body>
 <div id="view"></div>
-<div id="loading">กำลังโหลดโมเดล…</div>
+<div id="loading">กำลังโหลดโมเดลสนาม…</div>
 
-<aside id="side" class="card collapsed">
-  <header>
-    <button id="toggle-side">รายการ</button>
-    <h1>อาคารวิทยาศาสตร์การกีฬา มจพ.</h1>
-    <div class="sub">แผนที่ 3 มิติ · กดที่อาคารเพื่อดูข้อมูล</div>
-    <input id="search" type="search" placeholder="ค้นหาอาคาร…" autocomplete="off">
-  </header>
-  <ul id="list"></ul>
-</aside>
+<header id="title" class="card">
+  <h1><b>สนามฟุตบอลบนหลังคา</b> มจพ.</h1>
+  <p>อาคารปฏิบัติการด้านวิทยาศาสตร์การกีฬา · โมเดล 3 มิติ</p>
+</header>
 
-<section id="info" class="card" aria-live="polite">
-  <button class="close" aria-label="ปิด">×</button>
-  <div id="info-body"></div>
-</section>
+<nav id="floors" class="card" aria-label="เลือกชั้น">
+  <h2>ดูทีละชั้น</h2>
+  <div id="floor-list">
+    <button class="floor on" data-floor="all">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect class="lv hit" x="4" y="7" width="26" height="8" rx="2"/><rect class="lv hit" x="4" y="19" width="26" height="8" rx="2"/></svg>
+      <div><strong>ทั้งอาคาร</strong><span>มองภาพรวมจากด้านนอก</span></div>
+    </button>
+    <button class="floor" data-floor="roof">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect class="lv hit" x="4" y="7" width="26" height="8" rx="2"/><rect class="lv" x="4" y="19" width="26" height="8" rx="2"/></svg>
+      <div><strong>ชั้นบน · สนามฟุตบอล</strong><span>สนามหญ้าเทียม ลู่วิ่ง อัฒจันทร์</span></div>
+    </button>
+    <button class="floor" data-floor="ground">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect class="lv" x="4" y="7" width="26" height="8" rx="2" opacity=".45"/><rect class="lv hit" x="4" y="19" width="26" height="8" rx="2"/></svg>
+      <div><strong>ชั้นล่าง · ใต้สนาม</strong><span>ลานจอดรถ ฟิตเนส ห้องเก็บของ ห้องกิจกรรม</span></div>
+    </button>
+  </div>
+  <ul id="legend"></ul>
+</nav>
 
-<div id="compass" class="card" title="ทิศเหนือ">
-  <svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 2 L18 14 L13 11.5 L8 14 Z" fill="var(--accent)"/>
-  <path d="M13 24 L8 12 L13 14.5 L18 12 Z" fill="var(--muted)" opacity=".5"/>
-  <text x="13" y="25.5" font-size="0" text-anchor="middle">N</text></svg>
-</div>
-<div id="floors" class="card" role="group" aria-label="เลือกชั้น">
-  <span>ดูชั้น</span>
-  <button data-rank="99" class="on">ทั้งหมด</button>
-  <button data-rank="3">ดาดฟ้า · สนามฟุตบอล</button>
-  <button data-rank="1">ชั้นล่าง · ลานจอด + ฟิตเนส + ห้องใต้อัฒจันทร์</button>
-</div>
+<div id="picked"></div>
 <div id="tools">
-  <button id="btn-labels">ซ่อนป้ายชื่อ</button>
+  <button id="compass" class="card" title="ทิศเหนือ" aria-label="ทิศเหนือ">
+    <svg width="22" height="22" viewBox="0 0 26 26"><path d="M13 2 L18 14 L13 11.5 L8 14 Z" fill="#f26a21"/>
+    <path d="M13 24 L8 12 L13 14.5 L18 12 Z" fill="#c9b8ab"/></svg>
+  </button>
   <button id="btn-reset">มุมมองเริ่มต้น</button>
+  <button id="btn-tags">ซ่อนป้าย</button>
 </div>
-<div id="hint" class="card">ลากเพื่อเลื่อน · คลิกขวา/สองนิ้วเพื่อหมุน · เลื่อนล้อเพื่อซูม</div>
-<div id="attr">ข้อมูลแผนที่ © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · รายละเอียดตัวสนามประมาณจากรูปถ่าย</div>
+<div id="hint">ลากเพื่อเลื่อน · คลิกขวาลากเพื่อหมุน · เลื่อนล้อเพื่อซูม · คลิกที่ส่วนต่าง ๆ เพื่อดูชื่อ</div>
+<div id="attr">ข้อมูลแผนที่ © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -169,234 +166,246 @@ labelRenderer.setSize(innerWidth, innerHeight);
 Object.assign(labelRenderer.domElement.style, { position: 'fixed', inset: '0', pointerEvents: 'none' });
 view.appendChild(labelRenderer.domElement);
 
-const dark = matchMedia('(prefers-color-scheme: dark)').matches;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(dark ? 0x1b232b : 0xdfe7ee);
-scene.fog = new THREE.Fog(scene.background, 500, 1100);
+scene.background = new THREE.Color(0xfbf7f3);
+scene.fog = new THREE.Fog(scene.background, 380, 900);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 3000);
-const HOME = { pos: new THREE.Vector3(170, 260, 300), target: new THREE.Vector3(10, 0, 0) };
+const HOME = { pos: new THREE.Vector3(115, 125, 165), target: new THREE.Vector3(0, 4, 0) };
+if (innerWidth < 760) HOME.pos.multiplyScalar(1.5);
 camera.position.copy(HOME.pos);
 const controls = new MapControls(camera, renderer.domElement);
 controls.target.copy(HOME.target);
 window.__view = { camera, controls };   // ใช้ตรวจสอบ/ตั้งมุมกล้องจาก console
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.47;
-controls.minDistance = 25;
-controls.maxDistance = 900;
+controls.minDistance = 20;
+controls.maxDistance = 600;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f80, 1.1));
-const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc9b8a8, 1.2));
+const sun = new THREE.DirectionalLight(0xfff1e0, 2.2);
 sun.position.set(-180, 300, 140);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -300, right: 300, top: 300, bottom: -300, near: 10, far: 900 });
+Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200, near: 10, far: 900 });
 sun.shadow.bias = -0.0005;
 scene.add(sun);
 
 // ---------------------------------------------------------------------------
-const features = [];           // { obj, info, meshes, label, li }
-const meshToFeature = new Map();
-let hovered = null, selected = null;
-const HOVER = new THREE.Color(0xff8a5c), SELECT = new THREE.Color(0xc8402c);
+// ชั้นของสนาม: ชิ้นส่วนที่ level > rank จะถูกซ่อน (level มาจาก extras ใน .glb)
+const FLOORS = {
+  all:    { rank: 99, dist: 210, y: 4 },
+  roof:   { rank: 3,  dist: 150, y: 6 },
+  ground: { rank: 1,  dist: 125, y: 1 },
+};
+// ป้ายและคำอธิบายสัญลักษณ์ของแต่ละชั้น: mesh ที่ใช้หาตำแหน่ง, แยกซ้าย/ขวาตามแกน x ของสนาม (split)
+const TAGS = {
+  all: [
+    { text: 'สนามฟุตบอลบนหลังคา', mesh: 'Field_Grass', color: '#4caf50' },
+    { text: 'อัฒจันทร์', mesh: 'Stand_Main', color: '#9e9e9e' },
+    { text: 'บันไดวน (จุดถ่ายรูป)', mesh: 'Spiral_Stair_Column', color: '#e53935' },
+    { text: 'บันไดขึ้นทางเดินหน้าอาคาร', mesh: 'Steps_Front_Footway', color: '#bdb3aa' },
+  ],
+  roof: [
+    { text: 'สนามหญ้าเทียม', mesh: 'Field_Grass', color: '#4caf50', note: '95 × 61 ม.' },
+    { text: 'ลู่วิ่ง', mesh: 'Track_Running', color: '#e2734a', note: '5 ลู่', at: 'Track_Lane_Lines' },
+    { text: 'อัฒจันทร์', mesh: 'Stand_Main', color: '#9e9e9e' },
+    { text: 'ทางออกบันได', mesh: 'Roof_Stair_Lift_Core', color: '#8d8d8d', split: true, note: '2 จุด' },
+    { text: 'บันไดวน', mesh: 'Spiral_Stair_Column', color: '#e53935' },
+  ],
+  ground: [
+    { text: 'KMUTNB Fitness', mesh: 'L1_Fitness_Floor', color: '#dc4d2b' },
+    { text: 'ห้องเก็บของ', mesh: 'L1_Storage_Floor', color: '#b0a59b' },
+    { text: 'ห้องกิจกรรม', mesh: 'L1_Activity_Floor', color: '#c9955c' },
+    { text: 'ลานจอดรถ', mesh: 'L1_Parking_Stalls', color: '#7f8c99' },
+    { text: 'ทางรถเข้า-ออก', mesh: 'L1_Entrance_Guard_Booth', color: '#f2b705', split: true, note: '2 ทาง มีไม้กั้น' },
+    { text: 'บันไดขึ้นสนาม', mesh: 'L1_Stair_Lift_Core', color: '#8d8d8d', split: true, note: '2 จุด' },
+    { text: 'บันไดวน', mesh: 'Spiral_Stair_Column', color: '#e53935' },
+  ],
+};
 
-function shortName(info) {
-  const m = info.name_th.match(/อาคาร\s*\d+/);
-  if (m && info.name_th.length > 14) return m[0];
-  return info.name_th.length > 24 ? info.name_th.slice(0, 22) + '…' : info.name_th;
-}
+const pickable = new Set();       // mesh ของตัวสนามที่คลิกได้
+const byName = new Map();
+let stadium = null, stadiumBox = null, hovered = null;
+const HOVER = new THREE.Color(0xf26a21);
 
 new GLTFLoader().load('stadium_kmutnb.glb', (gltf) => {
   const root = gltf.scene;
-  root.traverse((o) => {
-    if (!o.isMesh) return;
-    o.material = o.material.clone();
-    o.material.userData.baseEmissive = o.material.emissive.clone();
-    const transparent = o.material.transparent;
-    o.castShadow = !transparent && !/^(Ground|Roads|Footways|Water|Parks)/.test(o.name);
-    o.receiveShadow = true;
-  });
   scene.add(root);
   root.updateMatrixWorld(true);
-
+  stadium = root.getObjectByName('Stadium_Complex');
+  stadiumBox = new THREE.Box3().setFromObject(stadium);
   root.traverse((o) => {
-    if (o.userData?.kind !== 'building') return;
-    const meshes = [];
-    o.traverse((c) => { if (c.isMesh) { meshes.push(c); meshToFeature.set(c, null); } });
-    const f = { obj: o, info: o.userData, meshes };
-    meshes.forEach((m) => meshToFeature.set(m, f));
-    const box = new THREE.Box3().setFromObject(o);
-    const c = box.getCenter(new THREE.Vector3());
-    const el = document.createElement('div');
-    el.className = 'label' + (o.name === 'Stadium_Complex' ? ' main' : '');
-    if (o.userData.name_th.includes('ไม่มีชื่อ')) el.style.display = 'none';
-    el.textContent = o.name === 'Stadium_Complex' ? 'อาคารวิทยาศาสตร์การกีฬา' : shortName(o.userData);
-    el.addEventListener('click', (ev) => { ev.stopPropagation(); select(f, null, true); });
-    const label = new CSS2DObject(el);
-    label.position.set(c.x, box.max.y + 3, c.z);
-    scene.add(label);
-    f.label = el; f.box = box; f.center = c;
-    features.push(f);
+    if (!o.isMesh) return;
+    byName.set(o.name, o);
+    o.material = o.material.clone();
+    o.material.userData.baseEmissive = o.material.emissive.clone();
+    const inStadium = isUnder(o, stadium);
+    if (inStadium) pickable.add(o);
+    else if (o.parent?.userData?.kind === 'building') {
+      // อาคารรอบ ๆ: ทำให้จางลงเป็นฉากหลัง
+      o.material.color.lerp(new THREE.Color(0xffffff), 0.55);
+    }
+    o.castShadow = !o.material.transparent && !/^(Ground|Roads|Footways|Water|Parks)/.test(o.name);
+    o.receiveShadow = true;
   });
-  features.sort((a, b) => (b.obj.name === 'Stadium_Complex') - (a.obj.name === 'Stadium_Complex')
-    || (a.info.name_th.includes('ไม่มีชื่อ') - b.info.name_th.includes('ไม่มีชื่อ'))
-    || a.info.name_th.localeCompare(b.info.name_th, 'th', { numeric: true }));
-  buildList();
+  buildTags();
+  setFloor('all', false);
   document.getElementById('loading').remove();
 }, undefined, (err) => {
-  document.getElementById('loading').textContent = 'โหลดโมเดลไม่ได้ — ต้องเปิดผ่าน local server (เช่น python -m http.server)';
+  document.getElementById('loading').textContent = 'โหลดโมเดลไม่ได้ — ต้องเปิดผ่าน web server (เช่น python -m http.server)';
   console.error(err);
 });
 
-// ---------------------------------------------------------------------------
-const list = document.getElementById('list');
-function buildList() {
-  list.innerHTML = '';
-  for (const f of features) {
+function isUnder(o, parent) {
+  for (let p = o; p; p = p.parent) if (p === parent) return true;
+  return false;
+}
+
+// จุดยึดป้าย: กึ่งกลางด้านบนของ mesh (หรือแยกเป็น 2 กลุ่มซ้าย/ขวาตามแกน x ของสนาม)
+function anchors(t) {
+  const m = byName.get(t.at || t.mesh);
+  if (!m) return [];
+  const pos = m.geometry.attributes.position;
+  const groups = t.split ? [new THREE.Box3(), new THREE.Box3()] : [new THREE.Box3()];
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    groups[t.split && v.x > 0 ? 1 : 0].expandByPoint(v);
+  }
+  return groups.filter((b) => !b.isEmpty()).map((b) => {
+    const c = b.getCenter(new THREE.Vector3());
+    c.y = b.max.y;
+    return c.applyMatrix4(m.matrixWorld).add(new THREE.Vector3(0, 2.5, 0));
+  });
+}
+
+const tagObjs = [];               // { floor, obj }
+const legend = document.getElementById('legend');
+function buildTags() {
+  for (const [floor, list] of Object.entries(TAGS)) {
+    for (const t of list) {
+      t.points = anchors(t);
+      for (const p of t.points) {
+        const el = document.createElement('div');
+        el.className = 'tag';
+        el.innerHTML = `<i style="background:${t.color}"></i>`;
+        el.append(t.text);
+        el.addEventListener('click', (ev) => { ev.stopPropagation(); flyToPoint(p, 55); });
+        const obj = new CSS2DObject(el);
+        obj.position.copy(p);
+        obj.visible = false;
+        scene.add(obj);
+        tagObjs.push({ floor, obj });
+      }
+    }
+  }
+}
+
+function renderLegend(floor) {
+  legend.innerHTML = '';
+  for (const t of TAGS[floor]) {
+    if (!t.points?.length) continue;
     const li = document.createElement('li');
-    li.innerHTML = `<span></span><small></small>`;
-    li.firstChild.textContent = f.info.name_th;
-    li.lastChild.textContent = typeof f.info.levels === 'number' ? `${f.info.levels} ชั้น` : '';
-    li.addEventListener('click', () => select(f, null, true));
-    f.li = li;
-    list.appendChild(li);
+    li.innerHTML = `<i style="background:${t.color}"></i><span></span>${t.note ? '<small></small>' : ''}`;
+    li.querySelector('span').textContent = t.text;
+    if (t.note) li.querySelector('small').textContent = t.note;
+    li.addEventListener('click', () => flyToPoint(t.points[0], 55));
+    legend.appendChild(li);
   }
-}
-document.getElementById('search').addEventListener('input', (e) => {
-  const q = e.target.value.trim().toLowerCase();
-  for (const f of features) {
-    const hit = !q || (f.info.name_th + ' ' + (f.info.name_en || '')).toLowerCase().includes(q);
-    f.li.style.display = hit ? '' : 'none';
-  }
-});
-document.getElementById('toggle-side').addEventListener('click', () =>
-  document.getElementById('side').classList.toggle('collapsed'));
-
-function paint(f, color, amount) {
-  if (!f) return;
-  for (const m of f.meshes) {
-    const base = m.material.userData.baseEmissive;
-    m.material.emissive.copy(base).lerp(color, amount);
-  }
-}
-function refreshPaint() {
-  for (const f of features) paint(f, HOVER, 0);
-  if (hovered && hovered !== selected) paint(hovered, HOVER, 0.28);
-  if (selected) paint(selected, SELECT, 0.35);
-}
-
-const infoEl = document.getElementById('info');
-const body = document.getElementById('info-body');
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-function select(f, partMesh, fly) {
-  selected = f;
-  refreshPaint();
-  features.forEach((x) => { x.li?.classList.toggle('active', x === f); x.label?.classList.toggle('active', x === f); });
-  if (!f) { infoEl.classList.remove('open'); return; }
-  const i = f.info;
-  const levels = typeof i.levels === 'number' ? i.levels : (i.levels_count ?? '—');
-  const part = partMesh?.userData?.part_th;
-  body.innerHTML = `
-    <h2>${esc(i.name_th)}</h2>
-    <div class="en">${esc(i.name_en || ' ')}</div>
-    ${part ? `<div class="part">ส่วนที่เลือก: ${esc(part)}</div>` : ''}
-    <div class="stats">
-      <div class="stat"><b>${esc(levels)}</b><span>จำนวนชั้น</span></div>
-      <div class="stat"><b>${esc(i.height_m ?? '—')}</b><span>ความสูง (ม.)</span></div>
-      <div class="stat"><b>${i.footprint_m ? esc(i.footprint_m[0] + '×' + i.footprint_m[1]) : '—'}</b><span>ยาว×กว้าง (ม.)</span></div>
-    </div>
-    ${i.footprint_m ? `<ul><li>พื้นที่ผังอาคารประมาณ ${esc(i.footprint_m[2].toLocaleString())} ตร.ม. (คำนวณจากผัง OSM)</li></ul>` : ''}
-    <ul>
-      <li>ประเภท: ${esc(i.type_th)}</li>
-      ${typeof i.levels === 'string' ? `<li>${esc(i.levels)}</li>` : ''}
-      ${(i.facts || []).map((t) => `<li>${esc(t)}</li>`).join('')}
-    </ul>
-    <div class="src">
-      ความสูง: ${esc(i.height_source)}<br>
-      ${esc(i.source)}<br>
-      ${i.osm_id ? `<a href="https://www.openstreetmap.org/way/${i.osm_id}" target="_blank" rel="noopener">ดูใน OpenStreetMap ↗</a>` : ''}
-    </div>`;
-  infoEl.classList.add('open');
-  if (fly) flyTo(f);
-}
-infoEl.querySelector('.close').addEventListener('click', () => select(null));
-
-let flight = null;
-function flyTo(f) {
-  const size = f.box.getSize(new THREE.Vector3()).length();
-  const dir = camera.position.clone().sub(controls.target).normalize();
-  const dist = Math.max(60, size * 1.3);
-  flight = { t: 0, fromPos: camera.position.clone(), fromTarget: controls.target.clone(),
-    toTarget: f.center.clone().setY(f.box.max.y * 0.4), toPos: null };
-  flight.toPos = flight.toTarget.clone().add(dir.multiplyScalar(dist));
-  flight.toPos.y = Math.max(flight.toPos.y, f.box.max.y + 25);
 }
 
 // ---------------------------------------------------------------------------
+let flight = null;
+function flyTo(target, pos) {
+  flight = { t: 0, fromPos: camera.position.clone(), fromTarget: controls.target.clone(), toTarget: target, toPos: pos };
+}
+function flyToPoint(p, dist) {
+  const dir = camera.position.clone().sub(controls.target).setY(0).normalize();
+  const t = p.clone().setY(p.y - 2.5);
+  flyTo(t, t.clone().add(dir.multiplyScalar(dist * 0.7)).setY(t.y + dist * 0.75));
+}
+
+const floorBtns = [...document.querySelectorAll('.floor')];
+let current = 'all';
+function setFloor(floor, fly = true) {
+  current = floor;
+  const f = FLOORS[floor];
+  floorBtns.forEach((b) => b.classList.toggle('on', b.dataset.floor === floor));
+  scene.traverse((o) => {
+    if (typeof o.userData?.level === 'number') o.visible = o.userData.level <= f.rank;
+  });
+  tagObjs.forEach((t) => { t.obj.visible = t.floor === floor; });
+  renderLegend(floor);
+  showPicked(null);
+  if (fly && stadiumBox) {
+    const c = stadiumBox.getCenter(new THREE.Vector3()).setY(f.y);
+    const dir = camera.position.clone().sub(controls.target).setY(0).normalize();
+    const d = f.dist * (innerWidth < 760 ? 1.6 : 1);          // จอเล็ก: ถอยกล้องออก ให้เห็นทั้งสนาม
+    flyTo(c, c.clone().add(dir.multiplyScalar(d * 0.6)).setY(c.y + d * 0.8));
+  }
+}
+floorBtns.forEach((b) => b.addEventListener('click', () => setFloor(b.dataset.floor)));
+
+// ---------------------------------------------------------------------------
+// คลิก/ชี้ที่ชิ้นส่วนของสนาม → แสดงชื่อส่วนนั้น
 const ray = new THREE.Raycaster();
 const ptr = new THREE.Vector2();
+function shown(o) {
+  for (let p = o; p; p = p.parent) if (!p.visible) return false;
+  return true;
+}
 function pick(ev) {
   const r = renderer.domElement.getBoundingClientRect();
   ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
-  const hits = ray.intersectObjects(scene.children, true);
-  for (const h of hits) {
+  for (const h of ray.intersectObjects(scene.children, true)) {
     if (!h.object.isMesh || !shown(h.object)) continue;
-    if (/Canopy_Glass|Glass_Level2|GlassPartition|_Net$|Shelters/.test(h.object.name)) continue;  // ทะลุกระจกได้
-    const f = meshToFeature.get(h.object);
-    return f ? { f, mesh: h.object } : null;
+    if (/Canopy_Glass|Glass_Level2|GlassL2|Screen_Glass|_Net$|Shelters|Mow/.test(h.object.name)) continue;
+    return pickable.has(h.object) ? h.object : null;
   }
   return null;
 }
+function paint(m, amount) {
+  if (m) m.material.emissive.copy(m.material.userData.baseEmissive).lerp(HOVER, amount);
+}
+const pickedEl = document.getElementById('picked');
+let pickedTimer = 0;
+function showPicked(m) {
+  clearTimeout(pickedTimer);
+  if (!m) { pickedEl.classList.remove('show'); return; }
+  pickedEl.textContent = m.userData.part_th || m.name;
+  pickedEl.classList.add('show');
+  pickedTimer = setTimeout(() => pickedEl.classList.remove('show'), 3500);
+}
 renderer.domElement.addEventListener('pointermove', (ev) => {
-  if (ev.buttons) return;
-  const p = pick(ev);
-  const f = p?.f || null;
-  if (f !== hovered) { hovered = f; refreshPaint(); }
-  renderer.domElement.style.cursor = f ? 'pointer' : '';
+  if (ev.buttons || ev.pointerType !== 'mouse') return;
+  const m = pick(ev);
+  if (m !== hovered) { paint(hovered, 0); hovered = m; paint(hovered, 0.35); }
+  renderer.domElement.style.cursor = m ? 'pointer' : '';
 });
 let down = null;
 renderer.domElement.addEventListener('pointerdown', (ev) => { down = [ev.clientX, ev.clientY]; flight = null; });
 renderer.domElement.addEventListener('pointerup', (ev) => {
   if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 5) return;
-  const p = pick(ev);
-  select(p?.f || null, p?.mesh, false);
+  showPicked(pick(ev));
 });
 
-// ---- ดูทีละชั้น: ซ่อนทุกชิ้นของอาคารสนามที่อยู่สูงกว่าชั้นที่เลือก ----
-function shown(o) {
-  for (let p = o; p; p = p.parent) if (!p.visible) return false;
-  return true;
-}
-const floorBtns = [...document.querySelectorAll('#floors button')];
-function setFloor(rank) {
-  floorBtns.forEach((b) => b.classList.toggle('on', Number(b.dataset.rank) === rank));
-  scene.traverse((o) => {
-    if (typeof o.userData?.level === 'number') o.visible = o.userData.level <= rank;
-  });
-  const stadium = features.find((f) => f.obj.name === 'Stadium_Complex');
-  if (!stadium) return;
-  if (rank < 99) {
-    const t = stadium.center.clone().setY(rank === 3 ? 6 : 1);
-    const dir = camera.position.clone().sub(controls.target).setY(0).normalize();
-    const dist = rank === 3 ? 160 : 130;
-    flight = { t: 0, fromPos: camera.position.clone(), fromTarget: controls.target.clone(), toTarget: t,
-      toPos: t.clone().add(dir.multiplyScalar(dist * 0.55)).setY(t.y + dist * 0.85) };
-  }
-}
-floorBtns.forEach((b) => b.addEventListener('click', () => setFloor(Number(b.dataset.rank))));
-
-const btnLabels = document.getElementById('btn-labels');
-btnLabels.addEventListener('click', () => {
-  const off = document.body.classList.toggle('nolabels');
-  btnLabels.textContent = off ? 'แสดงป้ายชื่อ' : 'ซ่อนป้ายชื่อ';
-});
 document.getElementById('btn-reset').addEventListener('click', () => {
-  flight = { t: 0, fromPos: camera.position.clone(), fromTarget: controls.target.clone(),
-    toPos: HOME.pos.clone(), toTarget: HOME.target.clone() };
+  setFloor('all', false);
+  flyTo(HOME.target.clone(), HOME.pos.clone());
+});
+document.getElementById('compass').addEventListener('click', () => {
+  // หันให้ทิศเหนืออยู่ด้านบนจอ
+  const d = camera.position.distanceTo(controls.target);
+  flyTo(controls.target.clone(), controls.target.clone().add(new THREE.Vector3(0, d * 0.8, d * 0.6)));
+});
+const btnTags = document.getElementById('btn-tags');
+btnTags.addEventListener('click', () => {
+  const off = document.body.classList.toggle('notags');
+  btnTags.textContent = off ? 'แสดงป้าย' : 'ซ่อนป้าย';
 });
 
 addEventListener('resize', () => {
