@@ -297,7 +297,7 @@ function select(f, partMesh, fly) {
   features.forEach((x) => { x.li?.classList.toggle('active', x === f); x.label?.classList.toggle('active', x === f); });
   if (!f) { infoEl.classList.remove('open'); return; }
   const i = f.info;
-  const levels = typeof i.levels === 'number' ? i.levels : '—';
+  const levels = typeof i.levels === 'number' ? i.levels : (i.levels_count ?? '—');
   const part = partMesh?.userData?.part_th;
   body.innerHTML = `
     <h2>${esc(i.name_th)}</h2>
