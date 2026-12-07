@@ -31,7 +31,7 @@ FLOOR_H = 3.5
 # ชั้นเดียว: ใต้สนามเป็นลานจอดรถ + ฟิตเนส, ดาดฟ้าเป็นสนาม มีผนังกระจกรอบสนามก่อนถึงหลังคาโครงเหล็ก
 H_PARKING, H_SLAB, H_SCREEN, H_CURB = 4.5, 1.5, 4.0, 0.5
 LANES, TRACK_WIDTH_OSM = 5, 5.4
-CANOPY_REACH, CANOPY_RISE = (4.0, 11.0), (8.0, 13.0)   # (ทั่วไป, ฝั่งอัฒจันทร์)
+CANOPY_REACH, CANOPY_RISE = (7.0, 11.0), (10.0, 13.0)   # (ทั่วไป, ฝั่งอัฒจันทร์)
 LIGHT_H = 24.0
 
 Y_SLAB_BOTTOM = H_PARKING
@@ -88,6 +88,8 @@ MATERIALS = {
     "Mat_RoofFlat":   {"color": [0.58, 0.58, 0.58, 1], "rough": 0.9},
     "Mat_RoofTile":   {"color": [0.72, 0.35, 0.22, 1], "rough": 0.8},
     "Mat_RoofMetal":  {"color": [0.45, 0.55, 0.62, 1], "rough": 0.5, "metal": 0.4},
+    "Mat_Hedge":      {"color": [0.18, 0.42, 0.16, 1], "rough": 1.0},
+    "Mat_TreeCrown":  {"color": [0.22, 0.48, 0.2, 1], "rough": 1.0},
     "Mat_Grass2":     {"color": [0.16, 0.48, 0.18, 1], "rough": 0.95},
     "Mat_Rubber":     {"color": [0.17, 0.19, 0.22, 1], "rough": 0.95},
     "Mat_Equip":      {"color": [0.12, 0.12, 0.13, 1], "rough": 0.5, "metal": 0.3},
@@ -545,7 +547,7 @@ def part_label(name):
 
 # ระดับชั้นของแต่ละชิ้น (ใช้ในแผนที่: ดูทีละชั้น)  0=พื้นดิน 1=ชั้น1 1.5=พื้นชั้น2 2=ชั้น2 2.5=พื้นดาดฟ้า 3=ดาดฟ้า 4=หลังคา
 LEVEL_BY_PREFIX = [("Spiral", 0), ("Steps_", 0), ("Parking_Floor", 1), ("Facade_Columns", 1), ("L1_", 1), ("Slab_Roof", 1.5),
-                   ("Sign", 1.5), ("Canopy", 4)]
+                   ("Front_", 0), ("Canopy", 4)]
 
 
 def level_of(name):
@@ -1005,6 +1007,61 @@ def build_stadium(parts):
         steps.beam((cx, 0, cz), (cx, ytop, cz), tangent(fp), 8.0, 0.36)
     put("Exterior_Stairs", "Steps_Front_Footway", steps)
 
+    # ---- รอบอาคาร: ถนนวน, กระบะต้นไม้บนทางเดิน, สนามหญ้า+ต้นไม้ด้านหน้า, ทางม้าลายสีเหลือง (ตามรูปถ่ายด้านหน้า) ----
+    ROAD_W, LAWN_W = 6.5, 6.0
+    stair_c = rc
+    road = Mesh("Mat_Road")
+    r0, r1 = ring_at(P, 0.0, 0.055), ring_at(P, ROAD_W, 0.055)
+    for i in range(len(P)):
+        j = (i + 1) % len(P)
+        mid = ((r0[i][0] + r1[j][0]) / 2, (r0[i][2] + r1[j][2]) / 2)
+        if math.dist(mid, stair_c) < R_OUT + 1.0:
+            continue
+        road.poly([r0[i], r0[j], r1[j], r1[i]], UP)
+    put("Surroundings", "Front_Road_Loop", road, "ถนนวนรอบอาคาร")
+
+    def front_side(p):            # ด้านหน้า = ฝั่งตะวันออกเฉียงเหนือ (-Z) และมุมตะวันออก (ป้ายชื่อ)
+        return p[3] < -0.6 or (p[2] * LOCAL_EAST[0] + p[3] * LOCAL_EAST[1]) > 0.85
+
+    box_m, hedge = Mesh("Mat_Concrete"), Mesh("Mat_Hedge")
+    lawn, trunk, crown = Mesh("Mat_Park"), Mesh("Mat_Wood"), Mesh("Mat_TreeCrown")
+    l0, l1 = ring_at(P, ROAD_W, 0.06), ring_at(P, ROAD_W + LAWN_W, 0.06)
+    last_box = last_tree = None
+    for i, p in enumerate(P):
+        if not front_side(p):
+            continue
+        j = (i + 1) % len(P)
+        if front_side(P[j]):
+            lawn.poly([l0[i], l0[j], l1[j], l1[i]], UP)
+        x, z, nx, nz = p
+        if (last_box is None or math.dist(last_box, (x, z)) > 11) and math.dist((x, z), stair_c) > R_OUT + 3:
+            last_box = (x, z)
+            c = (x - nx * 1.0, WALK_Y, z - nz * 1.0)
+            box_m.beam(c, add(c, (0, 0.55, 0)), tangent(p), 4.5, 0.9)
+            hedge.beam(add(c, (0, 0.55, 0)), add(c, (0, 1.05, 0)), tangent(p), 4.3, 0.75)
+        if last_tree is None or math.dist(last_tree, (x, z)) > 9:
+            last_tree = (x, z)
+            tx, tz = x + nx * (ROAD_W + LAWN_W / 2), z + nz * (ROAD_W + LAWN_W / 2)
+            trunk.cylinder(tx, 0, tz, 0.15, 2.4, seg=6)
+            crown.cylinder(tx, 2.2, tz, 1.7, 2.4, seg=8)
+            crown.fill([(tx + 1.7 * math.cos(a), tz + 1.7 * math.sin(a)) for a in
+                        [2 * math.pi * k / 8 for k in range(8)]], 4.6)
+    put("Surroundings", "Front_Walkway_Planters", box_m, "กระบะต้นไม้บนทางเดินด้านหน้า")
+    put("Surroundings", "Front_Walkway_Hedges", hedge, "พุ่มไม้ในกระบะ")
+    put("Surroundings", "Front_Lawn", lawn, "สนามหญ้าด้านหน้าอาคาร")
+    put("Surroundings", "Front_Trees_Trunks", trunk, "ต้นไม้ด้านหน้าอาคาร")
+    put("Surroundings", "Front_Trees_Crowns", crown, "ต้นไม้ด้านหน้าอาคาร")
+
+    zebra = Mesh("Mat_Flag")
+    for s in (1, -1):
+        x = s * 90.0
+        while not pip((x, ENT_Z), BPOLY):
+            x -= s * 0.5
+        for k in range(9):
+            zz = ENT_Z - 4.0 + k * 1.0
+            zebra.rect(x + s * (ROAD_W / 2 + 0.2), 0.065, zz, ROAD_W - 0.6, 0.5)
+    put("Surroundings", "Front_Crossing_Yellow", zebra, "ทางม้าลายสีเหลืองหน้าทางรถเข้า-ออก")
+
     # ---- ตัวอาคาร (ชั้นเดียว + สนามบนหลังคา) ----
     m = Mesh("Mat_ParkFloor")
     m.fill(xz(ring_at(P, 0, 0.03)), 0.03)
@@ -1051,10 +1108,15 @@ def build_stadium(parts):
     put("Building", "Screen_Top_Beam", m, "คานรับหลังคาโครงเหล็ก")
 
     sp = best(LOCAL_EAST)
-    m = Mesh("Mat_SignRed")
-    base = (sp[0] + sp[2] * 0.3, Y_SLAB_BOTTOM + 0.05, sp[1] + sp[3] * 0.3)
-    m.beam(base, add(base, (0, H_SLAB + 0.3, 0)), tangent(sp), 14, 0.3)
-    put("Building", "Sign_SportsScienceLab", m)
+    # ป้ายแดงอยู่ระดับผนังกระจก เหนือคานพื้นสนาม ตรงมุมโค้งด้านหน้า (ตามรูปถ่าย)
+    m, txt = Mesh("Mat_SignRed"), Mesh("Mat_White")
+    base = (sp[0] + sp[2] * 0.2, Y_DECK + 0.7, sp[1] + sp[3] * 0.2)
+    m.beam(base, add(base, (0, 2.3, 0)), tangent(sp), 16, 0.3)
+    f = (sp[0] + sp[2] * 0.38, sp[1] + sp[3] * 0.38)
+    txt.beam((f[0], Y_DECK + 1.75, f[1]), (f[0], Y_DECK + 2.45, f[1]), tangent(sp), 13, 0.04)
+    txt.beam((f[0], Y_DECK + 1.05, f[1]), (f[0], Y_DECK + 1.35, f[1]), tangent(sp), 10, 0.04)
+    put("Building", "Sign_SportsScienceLab", m, "ป้ายชื่ออาคาร (Sports Science Laboratory Building)")
+    put("Building", "Sign_SportsScienceLab_Text", txt, "ป้ายชื่ออาคาร (Sports Science Laboratory Building)")
 
     # ---- สนาม (ผังจริงจาก OSM) ----
     m = Mesh("Mat_Track")
